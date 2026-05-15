@@ -1,0 +1,931 @@
+{
+  "name": "#121 Quote Card Image Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "MetaServ Quote Card Generator",
+        "formDescription": "=Quote Card Generator",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Quote Text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Author"
+            },
+            {
+              "fieldLabel": "Theme",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "AI Governance"
+                  },
+                  {
+                    "option": "Security"
+                  },
+                  {
+                    "option": "Compliance"
+                  },
+                  {
+                    "option": "Leadership"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Format",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Square (1080x1080)"
+                  },
+                  {
+                    "option": "Portrait (1080x1350)"
+                  },
+                  {
+                    "option": "Landscape (1920x1080)"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Footer Text"
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Submit",
+          "ignoreBots": false,
+          "customCss": ":root {\n\t--font-family: system-ui, -apple-system, sans-serif;\n\t--font-weight-normal: 400;\n\t--font-weight-bold: 600;\n\t\n\t/* Font Sizes */\n\t--font-size-body: 13px;\n\t--font-size-label: 13px;\n\t--font-size-test-notice: 11px;\n\t--font-size-input: 13px;\n\t--font-size-header: 16px;\n\t--font-size-paragraph: 13px;\n\n\t/* Main Colors */\n\t--color-background: #1a1a2e; /* Dark theme background */\n\t--color-card-bg: #1a1a2e; /* Matches background */\n\t--color-card-border: #262645; /* Subtle border */\n\t--color-card-shadow: none; \n\t\n\t/* Text Colors */\n\t--color-header: #ffffff; \n\t--color-header-subtext: #9ca3af; \n\t--color-label: #9ca3af; \n\t\n\t/* Input Fields */\n\t--color-input-border: #262645; \n\t--color-input-text: #ffffff; \n\t--color-focus-border: #e94560; /* MetaServ Red */\n\t\n\t/* Buttons & Accents */\n\t--color-submit-btn-bg: #e94560; /* Red button */\n\t--color-submit-btn-text: #ffffff; \n\t--color-error: #e94560; \n\t--color-required: #e94560; \n\n\t/* Test Notice Colors (Making it as unnoticeable as possible) */\n\t--color-test-notice-text: rgba(255,255,255,0.3);\n\t--color-test-notice-bg: transparent;\n\t--color-test-notice-border: transparent;\n\n\t/* Border Radii */\n\t--border-radius-card: 12px;\n\t--card-border-radius: 12px;\n\t--border-radius-input: 6px;\n\n\t/* Standard n8n spacing variables */\n\t--padding-container-top: 24px;\n\t--padding-card: 24px;\n\t--padding-test-notice-vertical: 8px;\n\t--padding-test-notice-horizontal: 16px;\n\t--margin-bottom-card: 16px;\n\t--padding-form-input: 10px;\n\t--container-width: 500px;\n\t--submit-btn-height: 44px;\n}\n\n/* Force dark mode for inputs */\ninput, select, textarea {\n    background-color: #262645 !important;\n}"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -736,
+        -208
+      ],
+      "id": "e0de9092-5775-4580-82c9-1ce2fdfad445",
+      "name": "On form submission",
+      "webhookId": "4e1e9a4b-5ccf-4d73-84d7-82e566f8b3e2",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://n8n.metaservagentx.cloud/webhook/dc4fcbb7-679c-4d6c-b4b2-cb4cfb3539ab",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"quote\": \"{{ $json['Quote Text'] }}\",\n  \"author\": \"{{ $json['Author'] }}\",\n  \"theme\": \"{{ $json['Theme'] }}\",\n  \"footer\": \"{{ $json['Footer Text'] }}\",\n  \"chatId\": \"5304087861\",\n  \"version\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -368,
+        -208
+      ],
+      "id": "cdaa7360-27f7-466e-9d84-86e9163fd156",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "callback_query",
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -896,
+        272
+      ],
+      "id": "41132c1b-eaa0-4978-9397-d87af690f12c",
+      "name": "Telegram Trigger",
+      "webhookId": "56db624b-3a80-4021-a397-9fb556aadd76",
+      "credentials": {
+        "telegramApi": {
+          "id": "XLBvffEvPbA4Sz23",
+          "name": "Quote Card Image Generator"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.callback_query.data }}",
+                    "rightValue": "approve_",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    },
+                    "id": "7c50c23c-8e6f-4f51-b7a2-20773b3db702"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "46ad6fd7-4581-4409-a765-6679dd2bbeec",
+                    "leftValue": "={{ $json.callback_query.data }}",
+                    "rightValue": "changes_",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "4141ab22-fe34-4dee-b8be-a1d6d901a081",
+                    "leftValue": "={{ $json.callback_query.data }}",
+                    "rightValue": "reject_",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "47451874-d8da-4efe-ab29-13970875a66b",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -624,
+        288
+      ],
+      "id": "d8b54560-c897-4981-8180-f7a6d5125ad1",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "chatId": "=5304087861",
+        "text": "=✅ Visual Approved!  The quote card has been approved and is ready for use.\n🕐 Approved at: {{ $now.setZone('Asia/Amman').toFormat('yyyy-MM-dd hh:mm a') }}\n👤 Approved by: {{ $('Telegram Trigger').item.json.callback_query.message.chat.first_name }} {{ $('Telegram Trigger').item.json.callback_query.message.chat.last_name }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -272,
+        80
+      ],
+      "id": "d51d660f-f168-46b8-ae12-866eac2a11f7",
+      "name": "Send a text message",
+      "webhookId": "d5cc39cf-4df3-4ace-b455-d78e386b7259",
+      "credentials": {
+        "telegramApi": {
+          "id": "XLBvffEvPbA4Sz23",
+          "name": "Quote Card Image Generator"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "=5304087861",
+        "text": "✏️ Please describe the changes needed:",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -112,
+        256
+      ],
+      "id": "51cc1b02-aef9-46c2-a202-3ba32732a881",
+      "name": "Send a text message1",
+      "webhookId": "ebaff786-9a25-4d93-9599-2f62c3fcedbe",
+      "credentials": {
+        "telegramApi": {
+          "id": "XLBvffEvPbA4Sz23",
+          "name": "Quote Card Image Generator"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "=5304087861",
+        "text": "=❌ Visual Rejected  This quote card has been invalidated.\n🕐 Rejected at: {{ $now.setZone('Asia/Amman').toFormat('yyyy-MM-dd hh:mm a') }} \n👤 Rejected by: {{ $json.callback_query.from.first_name }} No further action will be taken.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -112,
+        432
+      ],
+      "id": "c32129d7-7915-4382-9f8e-51294720e379",
+      "name": "Send a text message2",
+      "webhookId": "283facff-cd5f-4175-ad62-d50b7b43fcd9",
+      "credentials": {
+        "telegramApi": {
+          "id": "XLBvffEvPbA4Sz23",
+          "name": "Quote Card Image Generator"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://n8n.metaservagentx.cloud/webhook/dc4fcbb7-679c-4d6c-b4b2-cb4cfb3539ab",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"quote\": \"{{ $json.quote }}\",\n  \"author\": \"{{ $json.author }}\",\n  \"theme\": \"{{ $json.theme }}\",\n  \"footer\": \"{{ $json.footer }}\",\n  \"chatId\": \"{{ $json.chatId }}\",\n  \"version\": \"{{ $json.version }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -144,
+        624
+      ],
+      "id": "367130b3-f609-4548-91d2-b4d68bd683b4",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $json.callback_query?.id || $json.id || \"\" }}",
+        "additionalFields": {
+          "text": "\"Waiting for your feedback...\""
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        608
+      ],
+      "id": "730ff0b0-452e-42ba-80e5-ee802605b51d",
+      "name": "Answer Query a callback",
+      "webhookId": "0da86527-c0b6-4f6b-8513-b714f0590ebc",
+      "retryOnFail": false,
+      "executeOnce": false,
+      "alwaysOutputData": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "XLBvffEvPbA4Sz23",
+          "name": "Quote Card Image Generator"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nconst feedbackText = \n  data?.message?.text ||\n  data?.text ||\n  \"\";\n\nconst chatId = \n  data?.message?.chat?.id ||\n  data?.chat?.id ||\n  \"5304087861\";\n\n// استخراج البيانات الأصلية من الـ caption\nconst caption = data?.message?.reply_to_message?.caption || \n                data?.callback_query?.message?.caption || \"\";\n\nconst lines = caption.split('\\n');\nconst originalQuote = lines[1]?.replace('📌 Quote: ', '').trim() || \"\";\nconst originalAuthor = lines[2]?.replace('✍️ Author: ', '').trim() || \"MetaServ\";\nconst originalTheme = lines[3]?.replace('🏷 Theme: ', '').trim() || \"Leadership\";\nconst currentVersion = parseInt(lines[0]?.match(/v(\\d+)/)?.[1] || \"1\");\nconst nextVersion = currentVersion + 1;\n\n// قراءة أسطر الـ feedback\nlet newQuote = originalQuote;\nlet newAuthor = originalAuthor;\nlet newTheme = originalTheme;\nlet newFooter = \"metaserv.me | Revision\";\n\n// تحليل كل سطر\nconst feedbackLines = feedbackText.split('\\n');\n\nfor (const line of feedbackLines) {\n  const trimmed = line.trim();\n  \n  if (trimmed.toLowerCase().startsWith(\"theme:\")) {\n    newTheme = trimmed.replace(/theme:/i, \"\").trim();\n    \n  } else if (trimmed.toLowerCase().startsWith(\"author:\")) {\n    newAuthor = trimmed.replace(/author:/i, \"\").trim();\n    \n  } else if (trimmed.toLowerCase().startsWith(\"quote:\")) {\n    newQuote = trimmed.replace(/quote:/i, \"\").trim();\n    \n  } else if (trimmed.toLowerCase().startsWith(\"footer:\")) {\n    newFooter = trimmed.replace(/footer:/i, \"\").trim();\n    \n  } else if (trimmed.length > 0) {\n    // أي نص عادي بدون keyword = quote جديد\n    newQuote = trimmed;\n  }\n}\n\nreturn [{\n  json: {\n    quote: newQuote,\n    author: newAuthor,\n    theme: newTheme,\n    footer: newFooter,\n    chatId: String(chatId),\n    version: nextVersion\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -496,
+        496
+      ],
+      "id": "14926d47-d7a0-4356-ad49-20d97f3b7928",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "13wagzvlctJEBSjle7W_MqNA4oMcIYJJlgmyQY1vnDDY",
+          "mode": "list",
+          "cachedResultName": "Quote Card Audit Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13wagzvlctJEBSjle7W_MqNA4oMcIYJJlgmyQY1vnDDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13wagzvlctJEBSjle7W_MqNA4oMcIYJJlgmyQY1vnDDY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now.setZone('Asia/Amman').toFormat('yyyy-MM-dd hh:mm:ss a') }}",
+            "Reviewer": "={{ $json.result.chat.first_name }} {{ $json.result.chat.last_name }}",
+            "Decision": "Rejected",
+            "Quote": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[0].replace('🖼 Quote Card - v', '') }}",
+            "Theme": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[3].replace('🏷 Theme: ', '') }}",
+            "Version": "=v1",
+            "Image URL": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[2].replace('🔗 ', '') }}",
+            "Feedback": "-"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reviewer",
+              "displayName": "Reviewer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Decision",
+              "displayName": "Decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Quote",
+              "displayName": "Quote",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Theme",
+              "displayName": "Theme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Version",
+              "displayName": "Version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Image URL",
+              "displayName": "Image URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Feedback",
+              "displayName": "Feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        432
+      ],
+      "id": "2381e25c-e635-4283-bebb-ef924dcf56cf",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "XRCdilI3iCZ3UL0G",
+          "name": "google sheet"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "13wagzvlctJEBSjle7W_MqNA4oMcIYJJlgmyQY1vnDDY",
+          "mode": "list",
+          "cachedResultName": "Quote Card Audit Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13wagzvlctJEBSjle7W_MqNA4oMcIYJJlgmyQY1vnDDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13wagzvlctJEBSjle7W_MqNA4oMcIYJJlgmyQY1vnDDY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now.setZone('Asia/Amman').toFormat('yyyy-MM-dd hh:mm:ss a') }}",
+            "Reviewer": "={{ $('Telegram Trigger').item.json.message.from.first_name }} {{ $('Telegram Trigger').item.json.callback_query.message.chat.last_name }}",
+            "Decision": "Changes Requested",
+            "Quote": "={{ $('Code in JavaScript').item.json.quote }}",
+            "Theme": "={{ $('Code in JavaScript').item.json.theme }}",
+            "Feedback": "={{ $('Code in JavaScript').item.json.quote }}",
+            "Image URL": "-",
+            "Version": "={{ 'v' + $('Code in JavaScript').item.json.version }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reviewer",
+              "displayName": "Reviewer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Decision",
+              "displayName": "Decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Quote",
+              "displayName": "Quote",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Theme",
+              "displayName": "Theme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Version",
+              "displayName": "Version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Image URL",
+              "displayName": "Image URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Feedback",
+              "displayName": "Feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        720
+      ],
+      "id": "fbb74261-8c26-432f-bf4c-10cbeca9b3b1",
+      "name": "Append row in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "XRCdilI3iCZ3UL0G",
+          "name": "google sheet"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "13wagzvlctJEBSjle7W_MqNA4oMcIYJJlgmyQY1vnDDY",
+          "mode": "list",
+          "cachedResultName": "Quote Card Audit Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13wagzvlctJEBSjle7W_MqNA4oMcIYJJlgmyQY1vnDDY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/13wagzvlctJEBSjle7W_MqNA4oMcIYJJlgmyQY1vnDDY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $now.setZone('Asia/Amman').toFormat('yyyy-MM-dd hh:mm:ss a') }}",
+            "Reviewer": "={{ $json.result.from.first_name }} {{ $json.result.from.username }}",
+            "Decision": "Approved",
+            "Quote": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[0].replace('🖼 Quote Card - v', '') }}",
+            "Theme": "={{ $('Telegram Trigger').item.json.callback_query.message.caption }}",
+            "Version": "v1",
+            "Image URL": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[2].replace('🔗 ', '') }}",
+            "Feedback": "-"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reviewer",
+              "displayName": "Reviewer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Decision",
+              "displayName": "Decision",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Quote",
+              "displayName": "Quote",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Theme",
+              "displayName": "Theme",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Version",
+              "displayName": "Version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Image URL",
+              "displayName": "Image URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Feedback",
+              "displayName": "Feedback",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        48,
+        16
+      ],
+      "id": "3b3c06a2-3010-4eee-bd71-97eb93a6632a",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "XRCdilI3iCZ3UL0G",
+          "name": "google sheet"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "=quote_{{ $now.format('yyyy-MM-dd') }}_{{ $('Telegram Trigger').item.json.callback_query.data }}.png",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1lP71xr9csQtZ6RSWBi8SlHVnhvETrsdR",
+          "mode": "list",
+          "cachedResultName": "MetaServ Quote Cards",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1lP71xr9csQtZ6RSWBi8SlHVnhvETrsdR"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        464,
+        16
+      ],
+      "id": "ed47162a-5f28-4da2-85b4-5e262470db89",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "R6AkKvOeU8dPrUYx",
+          "name": "Google Drive account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[4].replace('🔗 ', '') }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        256,
+        16
+      ],
+      "id": "fdef5d49-b7d0-448a-83df-7f4c195e7a6b",
+      "name": "HTTP Request2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Answer Query a callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer Query a callback": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message1": {
+      "main": [
+        []
+      ]
+    },
+    "Send a text message2": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bbe8f88b-e534-49a9-939f-b9e1cdee8847",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1635f97adcaf589fae876bac0bc4c19f237de340784fccdef4f19e757cc2b13c"
+  },
+  "id": "la9Wkvn5J9bByh8R",
+  "tags": []
+}
