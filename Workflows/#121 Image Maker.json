@@ -20,7 +20,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all();\nconst data = items[0].json;\n\n// أولاً عرّف body\nconst body = data.body || data;\n\n// ثانياً استخدمها\nconst version = body.version || 1;\n\nreturn [{\n  json: {\n    quote: body.quote || \"No quote provided\",\n    author: body.author || \"Unknown\",\n    theme: body.theme || \"INSPIRATION\",\n    footer: body.footer || \"metaserv.me | Excellence\",\n    version_id: `v${version}`,\n    chatId: String(body.chatId || \"5304087861\"),\n    status: \"pending_approval\"\n  }\n}];"
+        "jsCode": "const items = $input.all();\nconst data = items[0].json;\nconst body = data.body || data;\nconst version = body.version || 1;\n\nlet width = 1080;\nlet height = 1080;\n\nconst format = body.format || \"\";\nif (format.includes('1350')) {\n  height = 1350;\n} else if (format.includes('1920')) {\n  width = 1920; height = 1080;\n}\n\nreturn [{\n  json: {\n    quote: body.quote || \"No quote provided\",   // ← لازم موجود\n    author: body.author || \"Unknown\",            // ← لازم موجود\n    theme: body.theme || \"INSPIRATION\",\n    footer: body.footer || \"metaserv.me | Excellence\",\n    format: format,\n    width: width,\n    height: height,\n    version_id: `${version}`,\n    chatId: String(body.chatId || \"5304087861\"),\n    status: \"pending_approval\"\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -42,7 +42,7 @@
           "parameters": [
             {
               "name": "html",
-              "value": "=<div style=\"width: 1080px; height: 1080px; background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%); display: flex; flex-direction: column; justify-content: space-between; padding: 80px; box-sizing: border-box; font-family: 'Cairo', 'Georgia', serif; position: relative;\">\n  <!-- استدعاء خط يدعم العربية والإنجليزية -->\n  <link href=\"https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap\" rel=\"stylesheet\">\n\n  <!-- Header -->\n  <div style=\"display: flex; justify-content: space-between; align-items: center;\">\n    <img src=\"https://www.metaserv.me/wp-content/uploads/2023/05/Logo_MetaServMe_for_Black_Background.png\" style=\"height: 60px; object-fit: contain;\" />\n    <span style=\"color: #c0392b; font-size: 18px; font-family: Arial, sans-serif; letter-spacing: 3px; text-transform: uppercase;\">{{ $json.theme }}</span>\n  </div>\n\n  <!-- Body (Quote & Author) -->\n  <div style=\"flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 40px 0; overflow: hidden; width: 100%;\">\n    <div style=\"color: #c0392b; font-size: 60px; line-height: 1; margin-bottom: 10px;\">\"</div>\n    <!-- استخدام dir=\"auto\" ليقوم بتحديد اتجاه النص تلقائياً بناءً على اللغة -->\n    <p dir=\"auto\" style=\"color: #ffffff; font-size: 42px; line-height: 1.5; margin: 0 0 30px 0; font-style: italic; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word;\">{{ $json.quote }}</p>\n    <p dir=\"auto\" style=\"color: #c0392b; font-size: 28px; margin: 0; letter-spacing: 1px;\">— {{ $json.author }}</p>\n  </div>\n\n  <!-- Footer -->\n  <div style=\"border-top: 1px solid #333; padding-top: 30px; display: flex; justify-content: space-between; align-items: center;\">\n    <span style=\"color: #888; font-size: 20px; font-family: Arial, sans-serif;\">{{ $json.footer }}</span>\n    <span style=\"color: #555; font-size: 18px; font-family: Arial, sans-serif;\">metaserv.me</span>\n  </div>\n</div>"
+              "value": "=<div style=\"width: {{ $json.width }}px; height: {{ $json.height }}px; background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #0a0a0a 100%); display: flex; flex-direction: column; justify-content: space-between; padding: 80px; box-sizing: border-box; font-family: 'Cairo', 'Georgia', serif; position: relative;\">\n  <link href=\"https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap\" rel=\"stylesheet\">\n  <div style=\"display: flex; justify-content: space-between; align-items: center;\">\n    <img src=\"https://www.metaserv.me/wp-content/uploads/2023/05/Logo_MetaServMe_for_Black_Background.png\" style=\"height: 60px; object-fit: contain;\" />\n    <span style=\"color: #c0392b; font-size: 18px; font-family: Arial, sans-serif; letter-spacing: 3px; text-transform: uppercase;\">{{ $json.theme }}</span>\n  </div>\n  <div style=\"flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 40px 0; overflow: hidden; width: 100%;\">\n    <div style=\"color: #c0392b; font-size: 60px; line-height: 1; margin-bottom: 10px;\">\"</div>\n    <p dir=\"auto\" style=\"color: #ffffff; font-size: 42px; line-height: 1.5; margin: 0 0 30px 0; font-style: italic; white-space: pre-wrap; word-wrap: break-word; overflow-wrap: break-word;\">{{ $json.quote }}</p>\n    <p dir=\"auto\" style=\"color: #c0392b; font-size: 28px; margin: 0; letter-spacing: 1px;\">— {{ $json.author }}</p>\n  </div>\n  <div style=\"border-top: 1px solid #333; padding-top: 30px; display: flex; justify-content: space-between; align-items: center;\">\n    <span style=\"color: #888; font-size: 20px; font-family: Arial, sans-serif;\">{{ $json.footer }}</span>\n    <span style=\"color: #555; font-size: 18px; font-family: Arial, sans-serif;\">metaserv.me</span>\n  </div>\n</div>"
             }
           ]
         },
@@ -98,7 +98,7 @@
           ]
         },
         "additionalFields": {
-          "caption": "=🖼 Quote Card - v{{ $json.version_id }}\n📌 Quote: {{ $json.quote }}\n✍️ Author: {{ $json.author }}\n🏷 Theme: {{ $json.theme }}\n🔗 {{ $('HTTP Request').item.json.url }}"
+          "caption": "=🖼 Quote Card - v{{ $('Code in JavaScript').item.json.version_id }}\n📌 Quote: {{ $('Code in JavaScript').item.json.quote }}\n✍️ Author: {{ $('Code in JavaScript').item.json.author }}\n🏷 Theme:{{ $('Code in JavaScript').item.json.theme }}\n🔗 {{ $('HTTP Request').item.json.url }}"
         }
       },
       "type": "n8n-nodes-base.telegram",
@@ -185,7 +185,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "c69c526b-410e-46e6-8183-dced2985afbf",
+  "versionId": "bc836fe4-e38c-45aa-ada4-d06a7d29ec9a",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1635f97adcaf589fae876bac0bc4c19f237de340784fccdef4f19e757cc2b13c"

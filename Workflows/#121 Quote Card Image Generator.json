@@ -82,7 +82,7 @@
         "url": "https://n8n.metaservagentx.cloud/webhook/dc4fcbb7-679c-4d6c-b4b2-cb4cfb3539ab",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"quote\": \"{{ $json['Quote Text'] }}\",\n  \"author\": \"{{ $json['Author'] }}\",\n  \"theme\": \"{{ $json['Theme'] }}\",\n  \"footer\": \"{{ $json['Footer Text'] }}\",\n  \"chatId\": \"5304087861\",\n  \"version\": 1\n}",
+        "jsonBody": "={\n  \"quote\": \"{{ $json['Quote Text'] }}\",\n  \"author\": \"{{ $json['Author'] }}\",\n  \"theme\": \"{{ $json['Theme'] }}\",\n  \"footer\": \"{{ $json['Footer Text'] }}\",\n  \"format\": \"{{ $json['Format'] }}\",\n  \"chatId\": \"5304087861\",\n  \"version\": 1\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -227,28 +227,6 @@
     {
       "parameters": {
         "chatId": "=5304087861",
-        "text": "=✅ Visual Approved!  The quote card has been approved and is ready for use.\n🕐 Approved at: {{ $now.setZone('Asia/Amman').toFormat('yyyy-MM-dd hh:mm a') }}\n👤 Approved by: {{ $('Telegram Trigger').item.json.callback_query.message.chat.first_name }} {{ $('Telegram Trigger').item.json.callback_query.message.chat.last_name }}",
-        "additionalFields": {}
-      },
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
-      "position": [
-        -272,
-        80
-      ],
-      "id": "d51d660f-f168-46b8-ae12-866eac2a11f7",
-      "name": "Send a text message",
-      "webhookId": "d5cc39cf-4df3-4ace-b455-d78e386b7259",
-      "credentials": {
-        "telegramApi": {
-          "id": "XLBvffEvPbA4Sz23",
-          "name": "Quote Card Image Generator"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "chatId": "=5304087861",
         "text": "✏️ Please describe the changes needed:",
         "additionalFields": {}
       },
@@ -320,7 +298,7 @@
       "typeVersion": 1.2,
       "position": [
         128,
-        608
+        656
       ],
       "id": "730ff0b0-452e-42ba-80e5-ee802605b51d",
       "name": "Answer Query a callback",
@@ -338,7 +316,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const data = $input.first().json;\n\nconst feedbackText = \n  data?.message?.text ||\n  data?.text ||\n  \"\";\n\nconst chatId = \n  data?.message?.chat?.id ||\n  data?.chat?.id ||\n  \"5304087861\";\n\n// استخراج البيانات الأصلية من الـ caption\nconst caption = data?.message?.reply_to_message?.caption || \n                data?.callback_query?.message?.caption || \"\";\n\nconst lines = caption.split('\\n');\nconst originalQuote = lines[1]?.replace('📌 Quote: ', '').trim() || \"\";\nconst originalAuthor = lines[2]?.replace('✍️ Author: ', '').trim() || \"MetaServ\";\nconst originalTheme = lines[3]?.replace('🏷 Theme: ', '').trim() || \"Leadership\";\nconst currentVersion = parseInt(lines[0]?.match(/v(\\d+)/)?.[1] || \"1\");\nconst nextVersion = currentVersion + 1;\n\n// قراءة أسطر الـ feedback\nlet newQuote = originalQuote;\nlet newAuthor = originalAuthor;\nlet newTheme = originalTheme;\nlet newFooter = \"metaserv.me | Revision\";\n\n// تحليل كل سطر\nconst feedbackLines = feedbackText.split('\\n');\n\nfor (const line of feedbackLines) {\n  const trimmed = line.trim();\n  \n  if (trimmed.toLowerCase().startsWith(\"theme:\")) {\n    newTheme = trimmed.replace(/theme:/i, \"\").trim();\n    \n  } else if (trimmed.toLowerCase().startsWith(\"author:\")) {\n    newAuthor = trimmed.replace(/author:/i, \"\").trim();\n    \n  } else if (trimmed.toLowerCase().startsWith(\"quote:\")) {\n    newQuote = trimmed.replace(/quote:/i, \"\").trim();\n    \n  } else if (trimmed.toLowerCase().startsWith(\"footer:\")) {\n    newFooter = trimmed.replace(/footer:/i, \"\").trim();\n    \n  } else if (trimmed.length > 0) {\n    // أي نص عادي بدون keyword = quote جديد\n    newQuote = trimmed;\n  }\n}\n\nreturn [{\n  json: {\n    quote: newQuote,\n    author: newAuthor,\n    theme: newTheme,\n    footer: newFooter,\n    chatId: String(chatId),\n    version: nextVersion\n  }\n}];"
+        "jsCode": "const data = $input.first().json;\n\nconst feedbackText = \n  data?.message?.text ||\n  data?.text ||\n  \"\";\n\nconst chatId = \n  data?.message?.chat?.id ||\n  data?.chat?.id ||\n  \"5304087861\";\n\n// استخراج البيانات من الـ caption\nconst caption = data?.message?.reply_to_message?.caption || \n                data?.callback_query?.message?.caption || \"\";\n\nconst lines = caption.split('\\n');\n\n// قراءة القيم الأصلية\nconst originalQuote = lines.find(l => l.includes('📌 Quote:'))?.replace('📌 Quote: ', '').trim() || \"\";\nconst originalAuthor = lines.find(l => l.includes('✍️ Author:'))?.replace('✍️ Author: ', '').trim() || \"MetaServ\";\nconst originalTheme = lines.find(l => l.includes('🏷 Theme:'))?.replace('🏷 Theme: ', '').trim() || \"Leadership\";\nconst versionLine = lines[0]?.replace('🖼 Quote Card - v', '').trim() || \"1\";\nconst currentVersion = parseInt(versionLine) || 1;\nconst nextVersion = currentVersion + 1;\n\n// تحليل الـ feedback\nlet newQuote = originalQuote;\nlet newAuthor = originalAuthor;\nlet newTheme = originalTheme;\nlet newFooter = \"metaserv.me | Revision\";\nlet quoteChanged = false;\n\nconst feedbackLines = feedbackText.split('\\n');\nconst hasKeyword = feedbackLines.some(l => \n  l.trim().toLowerCase().startsWith(\"theme:\") ||\n  l.trim().toLowerCase().startsWith(\"author:\") ||\n  l.trim().toLowerCase().startsWith(\"quote:\") ||\n  l.trim().toLowerCase().startsWith(\"footer:\")\n);\n\nfor (const line of feedbackLines) {\n  const trimmed = line.trim();\n  if (!trimmed) continue;\n\n  if (trimmed.toLowerCase().startsWith(\"theme:\")) {\n    newTheme = trimmed.replace(/theme:/i, \"\").trim();\n  } else if (trimmed.toLowerCase().startsWith(\"author:\")) {\n    newAuthor = trimmed.replace(/author:/i, \"\").trim();\n  } else if (trimmed.toLowerCase().startsWith(\"quote:\")) {\n    newQuote = trimmed.replace(/quote:/i, \"\").trim();\n    quoteChanged = true;\n  } else if (trimmed.toLowerCase().startsWith(\"footer:\")) {\n    newFooter = trimmed.replace(/footer:/i, \"\").trim();\n  } else if (!hasKeyword) {\n    newQuote = trimmed;\n  }\n}\n\nreturn [{\n  json: {\n    quote: newQuote,\n    author: newAuthor,\n    theme: newTheme,\n    footer: newFooter,\n    chatId: String(chatId),\n    version: nextVersion\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -461,7 +439,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        208,
+        352,
         432
       ],
       "id": "2381e25c-e635-4283-bebb-ef924dcf56cf",
@@ -499,8 +477,8 @@
             "Quote": "={{ $('Code in JavaScript').item.json.quote }}",
             "Theme": "={{ $('Code in JavaScript').item.json.theme }}",
             "Feedback": "={{ $('Code in JavaScript').item.json.quote }}",
-            "Image URL": "-",
-            "Version": "={{ 'v' + $('Code in JavaScript').item.json.version }}"
+            "Version": "={{ 'v' + $('Code in JavaScript').item.json.version }}",
+            "Image URL": "={{ $('HTTP Request').item.json.imageUrl }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -619,12 +597,12 @@
           "mappingMode": "defineBelow",
           "value": {
             "Timestamp": "={{ $now.setZone('Asia/Amman').toFormat('yyyy-MM-dd hh:mm:ss a') }}",
-            "Reviewer": "={{ $json.result.from.first_name }} {{ $json.result.from.username }}",
+            "Reviewer": "={{ $json.result.chat.first_name }} {{ $json.result.chat.last_name }}",
             "Decision": "Approved",
-            "Quote": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[0].replace('🖼 Quote Card - v', '') }}",
-            "Theme": "={{ $('Telegram Trigger').item.json.callback_query.message.caption }}",
-            "Version": "v1",
-            "Image URL": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[2].replace('🔗 ', '') }}",
+            "Quote": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('📌 Quote: ')[1]?.split('\\n')[0] || '-' }}",
+            "Theme": "={{ ($('Telegram Trigger').item.json.callback_query.message.caption || $('Telegram Trigger').item.json.callback_query.message.text || '').match(/Theme:\\s*(.*)/)?.[1] || 'Not found' }}",
+            "Version": "=v{{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[0].replace('🖼 Quote Card - v', '') }}",
+            "Image URL": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[4].replace('🔗 ', '') }}",
             "Feedback": "-"
           },
           "matchingColumns": [],
@@ -710,7 +688,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        48,
+        256,
         16
       ],
       "id": "3b3c06a2-3010-4eee-bd71-97eb93a6632a",
@@ -724,7 +702,7 @@
     },
     {
       "parameters": {
-        "name": "=quote_{{ $now.format('yyyy-MM-dd') }}_{{ $('Telegram Trigger').item.json.callback_query.data }}.png",
+        "name": "=quote_{{ $now.format('yyyy-MM-dd') }}_approve_{{ ($('Telegram Trigger').item.json.callback_query.message.caption || $('Telegram Trigger').item.json.callback_query.message.text || '').match(/Quote Card - (v[0-9.]+)/)?.[1] || 'unknown' }}.png",
         "driveId": {
           "__rl": true,
           "value": "My Drive",
@@ -744,7 +722,7 @@
       "type": "n8n-nodes-base.googleDrive",
       "typeVersion": 3,
       "position": [
-        464,
+        672,
         16
       ],
       "id": "ed47162a-5f28-4da2-85b4-5e262470db89",
@@ -770,11 +748,100 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        256,
+        464,
         16
       ],
       "id": "fdef5d49-b7d0-448a-83df-7f4c195e7a6b",
       "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// استخراج البيانات من استجابة الزر\nconst callbackData = $input.first().json.callback_query.data;\n\n// تقسيم النص (مثلاً: approve_12345)\nconst parts = callbackData.split('_');\n\nconst action = parts[0]; // approve\nconst id = parts[1];     // 12345\n\n// جلب اسم المستخدم\nconst reviewerName = $input.first().json.callback_query.from.username || \"Unknown\";\n\nreturn [{\n  json: {\n    action: action,\n    version_id: id,\n    reviewer: reviewerName,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -432,
+        48
+      ],
+      "id": "068d8b44-d133-43d8-9e68-424171c156d3",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "chatId": "=5304087861",
+        "text": "=✅ Visual Approved!  The quote card has been approved and is ready for use. 🕐 Approved at: {{ $now.setZone('Asia/Amman').toFormat('yyyy-MM-dd hh:mm a') }} 👤 Approved by: {{ $('Telegram Trigger').item.json.callback_query.message.chat.first_name }} {{ $('Telegram Trigger').item.json.callback_query.message.chat.last_name }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -208,
+        32
+      ],
+      "id": "d51d660f-f168-46b8-ae12-866eac2a11f7",
+      "name": "Send a text message",
+      "webhookId": "d5cc39cf-4df3-4ace-b455-d78e386b7259",
+      "credentials": {
+        "telegramApi": {
+          "id": "XLBvffEvPbA4Sz23",
+          "name": "Quote Card Image Generator"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8303972901:AAGhJOGLRVbHVTPAz_QRyskklN85HiOdROg/editMessageReplyMarkup",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"5304087861\",\n  \"message_id\": {{ $('Telegram Trigger').item.json.callback_query.message.message_id }},\n  \"reply_markup\": {}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        0,
+        32
+      ],
+      "id": "dd609d8c-7165-496c-8a95-2e8fc11f2075",
+      "name": "HTTP Request3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8303972901:AAGhJOGLRVbHVTPAz_QRyskklN85HiOdROg/editMessageReplyMarkup",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"5304087861\",\n  \"message_id\": {{ $('Telegram Trigger').item.json.callback_query.message.message_id }},\n  \"reply_markup\": {}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        80,
+        256
+      ],
+      "id": "707a904a-d1bd-4e69-abec-fc9651f8cbb7",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8303972901:AAGhJOGLRVbHVTPAz_QRyskklN85HiOdROg/editMessageReplyMarkup",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"5304087861\",\n  \"message_id\": {{ $('Telegram Trigger').item.json.callback_query.message.message_id }},\n  \"reply_markup\": {}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        144,
+        432
+      ],
+      "id": "ff007fad-97a3-4660-8762-10ce5c507ffc",
+      "name": "HTTP Request5"
     }
   ],
   "pinData": {},
@@ -805,7 +872,7 @@
       "main": [
         [
           {
-            "node": "Send a text message",
+            "node": "Code in JavaScript1",
             "type": "main",
             "index": 0
           }
@@ -868,25 +935,20 @@
     },
     "Send a text message1": {
       "main": [
-        []
-      ]
-    },
-    "Send a text message2": {
-      "main": [
         [
           {
-            "node": "Append row in sheet1",
+            "node": "HTTP Request4",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Send a text message": {
+    "Send a text message2": {
       "main": [
         [
           {
-            "node": "Append row in sheet",
+            "node": "HTTP Request5",
             "type": "main",
             "index": 0
           }
@@ -914,6 +976,50 @@
           }
         ]
       ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request5": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -921,7 +1027,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "bbe8f88b-e534-49a9-939f-b9e1cdee8847",
+  "versionId": "4159bbcd-cd55-4df0-bef9-138a09ca0cbe",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1635f97adcaf589fae876bac0bc4c19f237de340784fccdef4f19e757cc2b13c"
