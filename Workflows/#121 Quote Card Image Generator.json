@@ -68,7 +68,7 @@
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.5,
       "position": [
-        -736,
+        -928,
         -208
       ],
       "id": "e0de9092-5775-4580-82c9-1ce2fdfad445",
@@ -88,7 +88,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        -368,
+        -560,
         -208
       ],
       "id": "cdaa7360-27f7-466e-9d84-86e9163fd156",
@@ -106,7 +106,7 @@
       "typeVersion": 1.2,
       "position": [
         -896,
-        272
+        304
       ],
       "id": "41132c1b-eaa0-4978-9397-d87af690f12c",
       "name": "Telegram Trigger",
@@ -227,7 +227,7 @@
     {
       "parameters": {
         "chatId": "=5304087861",
-        "text": "✏️ Please describe the changes needed:",
+        "text": "=✏️ Please describe the changes needed:\n_Original data:_\nQuote: {{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[1].replace('📌 Quote: ', '') }}\nAuthor: {{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[2].replace('✍️ Author: ', '') }}\nTheme: {{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[3].replace('🏷 Theme:', '') }}\nVersion: {{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[0].replace('🖼 Quote Card - ', '') }}\n",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
@@ -297,7 +297,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        128,
+        336,
         656
       ],
       "id": "730ff0b0-452e-42ba-80e5-ee802605b51d",
@@ -316,7 +316,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const data = $input.first().json;\n\nconst feedbackText = \n  data?.message?.text ||\n  data?.text ||\n  \"\";\n\nconst chatId = \n  data?.message?.chat?.id ||\n  data?.chat?.id ||\n  \"5304087861\";\n\n// استخراج البيانات من الـ caption\nconst caption = data?.message?.reply_to_message?.caption || \n                data?.callback_query?.message?.caption || \"\";\n\nconst lines = caption.split('\\n');\n\n// قراءة القيم الأصلية\nconst originalQuote = lines.find(l => l.includes('📌 Quote:'))?.replace('📌 Quote: ', '').trim() || \"\";\nconst originalAuthor = lines.find(l => l.includes('✍️ Author:'))?.replace('✍️ Author: ', '').trim() || \"MetaServ\";\nconst originalTheme = lines.find(l => l.includes('🏷 Theme:'))?.replace('🏷 Theme: ', '').trim() || \"Leadership\";\nconst versionLine = lines[0]?.replace('🖼 Quote Card - v', '').trim() || \"1\";\nconst currentVersion = parseInt(versionLine) || 1;\nconst nextVersion = currentVersion + 1;\n\n// تحليل الـ feedback\nlet newQuote = originalQuote;\nlet newAuthor = originalAuthor;\nlet newTheme = originalTheme;\nlet newFooter = \"metaserv.me | Revision\";\nlet quoteChanged = false;\n\nconst feedbackLines = feedbackText.split('\\n');\nconst hasKeyword = feedbackLines.some(l => \n  l.trim().toLowerCase().startsWith(\"theme:\") ||\n  l.trim().toLowerCase().startsWith(\"author:\") ||\n  l.trim().toLowerCase().startsWith(\"quote:\") ||\n  l.trim().toLowerCase().startsWith(\"footer:\")\n);\n\nfor (const line of feedbackLines) {\n  const trimmed = line.trim();\n  if (!trimmed) continue;\n\n  if (trimmed.toLowerCase().startsWith(\"theme:\")) {\n    newTheme = trimmed.replace(/theme:/i, \"\").trim();\n  } else if (trimmed.toLowerCase().startsWith(\"author:\")) {\n    newAuthor = trimmed.replace(/author:/i, \"\").trim();\n  } else if (trimmed.toLowerCase().startsWith(\"quote:\")) {\n    newQuote = trimmed.replace(/quote:/i, \"\").trim();\n    quoteChanged = true;\n  } else if (trimmed.toLowerCase().startsWith(\"footer:\")) {\n    newFooter = trimmed.replace(/footer:/i, \"\").trim();\n  } else if (!hasKeyword) {\n    newQuote = trimmed;\n  }\n}\n\nreturn [{\n  json: {\n    quote: newQuote,\n    author: newAuthor,\n    theme: newTheme,\n    footer: newFooter,\n    chatId: String(chatId),\n    version: nextVersion\n  }\n}];"
+        "jsCode": "const data = $input.first().json;\n\nconst feedbackText = \n  data?.message?.text ||\n  data?.text ||\n  \"\";\n\nconst chatId = \n  data?.message?.chat?.id ||\n  data?.chat?.id ||\n  \"5304087861\";\n\n// قراءة البيانات الأصلية من رسالة البوت (reply_to_message)\nconst botMessage = data?.message?.reply_to_message?.text || \"\";\nconst botLines = botMessage.split('\\n');\n\nconst originalQuote = botLines.find(l => l.includes('Quote:'))?.replace('Quote: ', '').trim() || \"\";\nconst originalAuthor = botLines.find(l => l.includes('Author:'))?.replace('Author: ', '').trim() || \"MetaServ\";\nconst originalTheme = botLines.find(l => l.includes('Theme:'))?.replace('Theme: ', '').trim() || \"Leadership\";\nconst versionLine = botLines.find(l => l.includes('Version:'))?.replace('Version: ', '').trim() || \"v1\";\nconst currentVersion = parseInt(versionLine.replace('v', '')) || 1;\nconst nextVersion = currentVersion + 1;\n\n// تحليل الـ feedback\nlet newQuote = originalQuote;\nlet newAuthor = originalAuthor;\nlet newTheme = originalTheme;\nlet newFooter = \"metaserv.me | Revision\";\nlet quoteChanged = false;\n\nconst feedbackLines = feedbackText.split('\\n');\nconst hasKeyword = feedbackLines.some(l => \n  l.trim().toLowerCase().startsWith(\"theme:\") ||\n  l.trim().toLowerCase().startsWith(\"author:\") ||\n  l.trim().toLowerCase().startsWith(\"quote:\") ||\n  l.trim().toLowerCase().startsWith(\"footer:\")\n);\n\nfor (const line of feedbackLines) {\n  const trimmed = line.trim();\n  if (!trimmed) continue;\n\n  if (trimmed.toLowerCase().startsWith(\"theme:\")) {\n    newTheme = trimmed.replace(/theme:/i, \"\").trim();\n  } else if (trimmed.toLowerCase().startsWith(\"author:\")) {\n    newAuthor = trimmed.replace(/author:/i, \"\").trim();\n  } else if (trimmed.toLowerCase().startsWith(\"quote:\")) {\n    newQuote = trimmed.replace(/quote:/i, \"\").trim();\n    quoteChanged = true;\n  } else if (trimmed.toLowerCase().startsWith(\"footer:\")) {\n    newFooter = trimmed.replace(/footer:/i, \"\").trim();\n  } else if (!hasKeyword) {\n    newQuote = trimmed;\n  }\n}\n\nreturn [{\n  json: {\n    quote: newQuote,\n    author: newAuthor,\n    theme: newTheme,\n    footer: newFooter,\n    chatId: String(chatId),\n    version: nextVersion\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -350,10 +350,10 @@
             "Timestamp": "={{ $now.setZone('Asia/Amman').toFormat('yyyy-MM-dd hh:mm:ss a') }}",
             "Reviewer": "={{ $json.result.chat.first_name }} {{ $json.result.chat.last_name }}",
             "Decision": "Rejected",
-            "Quote": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[0].replace('🖼 Quote Card - v', '') }}",
-            "Theme": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[3].replace('🏷 Theme: ', '') }}",
+            "Quote": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[1].trim() }}",
+            "Theme": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[3].replace(/.*Theme:\\s*/, '').trim() }}",
             "Version": "=v1",
-            "Image URL": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[2].replace('🔗 ', '') }}",
+            "Image URL": "={{ $('Telegram Trigger').item.json.callback_query.message.caption.split('\\n')[4].replace('🔗 ', '') }}",
             "Feedback": "-"
           },
           "matchingColumns": [],
@@ -439,7 +439,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        352,
+        560,
         432
       ],
       "id": "2381e25c-e635-4283-bebb-ef924dcf56cf",
@@ -472,11 +472,11 @@
           "mappingMode": "defineBelow",
           "value": {
             "Timestamp": "={{ $now.setZone('Asia/Amman').toFormat('yyyy-MM-dd hh:mm:ss a') }}",
-            "Reviewer": "={{ $('Telegram Trigger').item.json.message.from.first_name }} {{ $('Telegram Trigger').item.json.callback_query.message.chat.last_name }}",
+            "Reviewer": "={{ $('Telegram Trigger').item.json.message.from.first_name }} {{ $('Telegram Trigger').item.json.message.from.last_name }}",
             "Decision": "Changes Requested",
-            "Quote": "={{ $('Code in JavaScript').item.json.quote }}",
+            "Quote": "={{ $('Telegram Trigger').item.json.message.reply_to_message.caption.split('\\n')[1].trim() }}",
             "Theme": "={{ $('Code in JavaScript').item.json.theme }}",
-            "Feedback": "={{ $('Code in JavaScript').item.json.quote }}",
+            "Feedback": "={{ $('Telegram Trigger').item.json.message.text }}",
             "Version": "={{ 'v' + $('Code in JavaScript').item.json.version }}",
             "Image URL": "={{ $('HTTP Request').item.json.imageUrl }}"
           },
@@ -564,7 +564,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        400,
+        608,
         720
       ],
       "id": "fbb74261-8c26-432f-bf4c-10cbeca9b3b1",
@@ -837,11 +837,45 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        144,
+        352,
         432
       ],
       "id": "ff007fad-97a3-4660-8762-10ce5c507ffc",
       "name": "HTTP Request5"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d644f71f-4a27-4c2e-aa31-ed3b24eb26f9",
+              "leftValue": "={{ $json.callback_query?.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        640
+      ],
+      "id": "6c639425-9cf8-484f-9311-5a4aaa90323e",
+      "name": "If"
     }
   ],
   "pinData": {},
@@ -904,7 +938,7 @@
       "main": [
         [
           {
-            "node": "Answer Query a callback",
+            "node": "If",
             "type": "main",
             "index": 0
           }
@@ -1020,6 +1054,17 @@
           }
         ]
       ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Answer Query a callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -1027,7 +1072,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "4159bbcd-cd55-4df0-bef9-138a09ca0cbe",
+  "versionId": "0c323cb9-ac54-4d18-8729-c1b0ac1fe984",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1635f97adcaf589fae876bac0bc4c19f237de340784fccdef4f19e757cc2b13c"

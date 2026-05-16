@@ -51,7 +51,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        624,
+        560,
         0
       ],
       "id": "5339d208-44a5-4f71-8eb7-f6aa891de2a3",
@@ -104,7 +104,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        832,
+        800,
         0
       ],
       "id": "1a58f4ec-0075-4b78-94c6-2f3568c6b21f",
@@ -126,7 +126,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        1040,
+        1008,
         0
       ],
       "id": "f4c55fe9-97ed-4a31-9307-607f9e5e847d",
@@ -185,7 +185,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "bc836fe4-e38c-45aa-ada4-d06a7d29ec9a",
+  "versionId": "b1fcaaf4-6c93-4113-8733-417091838b40",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "1635f97adcaf589fae876bac0bc4c19f237de340784fccdef4f19e757cc2b13c"
